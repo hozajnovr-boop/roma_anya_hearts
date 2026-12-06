@@ -120,6 +120,7 @@ const button = document.querySelector("button");
 button.onclick = async () => {
   const tg = window.Telegram.WebApp;
   console.log("Telegram initData:", tg.initData);
+  alert(tg.initData ? "Telegram подключён ❤️" : "Нет данных Telegram");
   tg.ready();
 
   if (!tg.initData) {
