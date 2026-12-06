@@ -71,46 +71,57 @@ button {
   cursor: pointer;
 }
 button:active { transform: scale(.97); }
+button:disabled { opacity: .75; }
 .footer { margin-top: 30px; font-size: 14px; }
 </style>
 </head>
 <body>
+
 <div class="hearts">❤️ 💗 💕 ❤️ 💖 💗 💕 ❤️ 💖 💗</div>
+
 <main>
   <h1>Рома + Аня = ❤️</h1>
   <p class="subtitle">Наш маленький мир 💕</p>
+
   <section class="card">
     <div class="heart">❤️</div>
     <div class="counter">0</div>
     <h2>Дней нашей серии</h2>
     <p>Каждый день мы выбираем друг друга</p>
+
     <div class="people">
       <div class="person">
         <b>Рома</b>
-        <div class="status">Ждём ❤️</div>
+        <div class="status" id="romaStatus">Ждём ❤️</div>
       </div>
+
       <div class="person">
         <b>Аня</b>
         <div class="status">Ждём ❤️</div>
       </div>
     </div>
+
     <button>❤️ Отправить сердечко</button>
   </section>
-  <div class="footer">Сделано с любовью для Ромы и Ани 💗</div>
+
+  <div class="footer">
+    Сделано с любовью для Ромы и Ани 💗
+  </div>
 </main>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <script>
 const SUPABASE_URL = "https://hqfbahvgfiomnafpxktl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_WO7vbrwOlvhUb-kpDosaLA_wADchhOr";
 
 const button = document.querySelector("button");
+const romaStatus = document.querySelector("#romaStatus");
 const tg = window.Telegram.WebApp;
 
 tg.ready();
 
 button.onclick = async () => {
-  alert("Новый обработчик работает ❤️");
   if (!tg.initData) {
     alert("Открой приложение через Telegram ❤️");
     return;
@@ -120,8 +131,6 @@ button.onclick = async () => {
   button.textContent = "Отправляем сердечко... ❤️";
 
   try {
-    alert("Запрос отправляется в Supabase ❤️");
-
     const response = await fetch(
       SUPABASE_URL + "/functions/v1/heart-checkin",
       {
@@ -136,14 +145,14 @@ button.onclick = async () => {
     );
 
     const result = await response.json();
-    alert("Ответ Supabase: " + JSON.stringify(result));
 
     if (!response.ok) {
       throw new Error(result.error || "Не удалось отправить сердечко");
     }
 
-    alert("Сердечко отправлено! ❤️");
+    romaStatus.textContent = "Отправлено ❤️";
     button.textContent = "❤️ Сердечко отправлено";
+
   } catch (error) {
     alert("Ошибка: " + error.message);
     button.textContent = "❤️ Отправить сердечко";
@@ -152,5 +161,6 @@ button.onclick = async () => {
   }
 };
 </script>
+
 </body>
 </html>
