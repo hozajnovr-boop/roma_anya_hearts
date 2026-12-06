@@ -119,6 +119,7 @@ const button = document.querySelector("button");
 
 button.onclick = async () => {
   const tg = window.Telegram.WebApp;
+  console.log("Telegram initData:", tg.initData);
   tg.ready();
 
   if (!tg.initData) {
