@@ -110,6 +110,7 @@ const tg = window.Telegram.WebApp;
 tg.ready();
 
 button.onclick = async () => {
+  alert("Новый обработчик работает ❤️");
   if (!tg.initData) {
     alert("Открой приложение через Telegram ❤️");
     return;
