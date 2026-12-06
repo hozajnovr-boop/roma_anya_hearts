@@ -1,156 +1,103 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Рома + Аня ❤️</title>
-<style>
-* { box-sizing: border-box; }
 body {
-  margin: 0;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
-  color: #8d3158;
-  background: linear-gradient(145deg,#ffe0eb,#fff0f5,#ffd1e1);
-  overflow-x: hidden;
+margin: 0;
+min-height: 100vh;
+font-family: Arial, sans-serif;
+color: #8d3158;
+background: linear-gradient(145deg,#ffe0eb,#fff0f5,#ffd1e1);
+overflow-x: hidden;
 }
+
 .hearts {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  opacity: .22;
-  font-size: 24px;
-  word-spacing: 18px;
-  line-height: 2.5;
+position: fixed;
+inset: 0;
+pointer-events: none;
+overflow: hidden;
+opacity: .22;
+font-size: 24px;
+word-spacing: 18px;
+line-height: 2.5;
 }
+
 main {
-  position: relative;
-  max-width: 430px;
-  margin: auto;
-  padding: 45px 22px;
-  text-align: center;
+position: relative;
+max-width: 430px;
+margin: auto;
+padding: 45px 22px;
+text-align: center;
 }
+
 h1 { font-size: 30px; }
 .subtitle { color: #b76b89; }
+
 .card {
-  margin-top: 28px;
-  padding: 25px 20px;
-  border-radius: 28px;
-  background: rgba(255,255,255,.65);
-  box-shadow: 0 12px 35px #d77b9b30;
+margin-top: 28px;
+padding: 25px 20px;
+border-radius: 28px;
+background: rgba(255,255,255,.65);
+box-shadow: 0 12px 35px #d77b9b30;
 }
+
 .heart { font-size: 75px; }
+
 .counter {
-  font-size: 55px;
-  font-weight: bold;
-  color: #ed5485;
-  margin: 8px;
+font-size: 55px;
+font-weight: bold;
+color: #ed5485;
+margin: 8px;
 }
+
 .people {
-  display: flex;
-  justify-content: space-around;
-  margin: 25px 0;
+display: flex;
+justify-content: space-around;
+margin: 25px 0;
 }
+
 .person {
-  background: #ffe4ed;
-  border-radius: 18px;
-  padding: 14px;
-  width: 46%;
+background: #ffe4ed;
+border-radius: 18px;
+padding: 14px;
+width: 46%;
 }
-.status { font-size: 13px; margin-top: 8px; }
+
+.status {
+font-size: 13px;
+margin-top: 8px;
+}
+
 button {
-  width: 100%;
-  border: none;
-  border-radius: 22px;
-  padding: 19px;
-  color: white;
-  font-size: 17px;
-  font-weight: bold;
-  background: linear-gradient(120deg,#f36b9a,#e83d78);
-  cursor: pointer;
+width: 100%;
+border: none;
+border-radius: 22px;
+padding: 19px;
+color: white;
+font-size: 17px;
+font-weight: bold;
+background: linear-gradient(120deg,#f36b9a,#e83d78);
+cursor: pointer;
 }
+
 button:active { transform: scale(.97); }
-.footer { margin-top: 30px; font-size: 14px; }
+button:disabled { opacity: .75; }
+
+.footer {
+margin-top: 30px;
+font-size: 14px;
+}
 </style>
-</head>
-<body>
-<div class="hearts">❤️ 💗 💕 ❤️ 💖 💗 💕 ❤️ 💖 💗</div>
-<main>
-  <h1>Рома + Аня = ❤️</h1>
-  <p class="subtitle">Наш маленький мир 💕</p>
-  <section class="card">
-    <div class="heart">❤️</div>
-    <div class="counter">0</div>
-    <h2>Дней нашей серии</h2>
-    <p>Каждый день мы выбираем друг друга</p>
-    <div class="people">
-      <div class="person">
-        <b>Рома</b>
-        <div class="status">Ждём ❤️</div>
-      </div>
-      <div class="person">
-        <b>Аня</b>
-        <div class="status">Ждём ❤️</div>
-      </div>
-    </div>
-    <button>❤️ Отправить сердечко</button>
-  </section>
-  <div class="footer">Сделано с любовью для Ромы и Ани 💗</div>
-</main>
 
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script>
-const SUPABASE_URL = "https://hqfbahvgfiomnafpxktl.supabase.co";
-const SUPABASE_KEY = "sb_publishable_WO7vbrwOlvhUb-kpDosaLA_wADchhOr";
+<h2>Дней нашей серии</h2>
+<p>Каждый день мы выбираем друг друга</p>
 
-const button = document.querySelector("button");
-const tg = window.Telegram.WebApp;
+<div class="people">
+  <div class="person">
+    <b>Рома</b>
+    <div class="status" id="romaStatus">Ждём ❤️</div>
+  </div>
 
-tg.ready();
+  <div class="person">
+    <b>Аня</b>
+    <div class="status">Ждём ❤️</div>
+  </div>
+</div>
 
-button.onclick = async () => {
-  alert("Новый обработчик работает ❤️");
-  if (!tg.initData) {
-    alert("Открой приложение через Telegram ❤️");
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Отправляем сердечко... ❤️";
-
-  try {
-    alert("Запрос отправляется в Supabase ❤️");
-
-    const response = await fetch(
-      SUPABASE_URL + "/functions/v1/heart-checkin",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY,
-          "x-telegram-init-data": tg.initData
-        },
-        body: JSON.stringify({})
-      }
-    );
-
-    const result = await response.json();
-    alert("Ответ Supabase: " + JSON.stringify(result));
-
-    if (!response.ok) {
-      throw new Error(result.error || "Не удалось отправить сердечко");
-    }
-
-    alert("Сердечко отправлено! ❤️");
-    button.textContent = "❤️ Сердечко отправлено";
-  } catch (error) {
-    alert("Ошибка: " + error.message);
-    button.textContent = "❤️ Отправить сердечко";
-  } finally {
-    button.disabled = false;
-  }
-};
-</script>
-</body>
-</html>
+<button>❤️ Отправить сердечко</button>
