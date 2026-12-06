@@ -159,7 +159,7 @@ button.onclick = async () => {
     alert("Сердечко отправлено! ❤️");
     button.textContent = "❤️ Сердечко отправлено";
   } catch (error) {
-    alert(error.message);
+    alert("Ошибка: " + error.message);
     button.textContent = "❤️ Отправить сердечко";
   } finally {
     button.disabled = false;
