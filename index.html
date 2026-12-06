@@ -72,9 +72,14 @@ button {
   font-weight: bold;
   background: linear-gradient(120deg,#f36b9a,#e83d78);
   cursor: pointer;
+  margin-top: 8px;
 }
 button:active { transform: scale(.97); }
 button:disabled { opacity: .75; }
+#joinButton {
+  display: none;
+  background: linear-gradient(120deg,#bd75c9,#e83d78);
+}
 .footer { margin-top: 30px; font-size: 14px; }
 </style>
 </head>
@@ -105,6 +110,7 @@ button:disabled { opacity: .75; }
     </div>
 
     <button id="checkinButton">❤️ Отправить сердечко</button>
+    <button id="joinButton">💕 Подключиться к Роме</button>
   </section>
 
   <div class="footer">
@@ -118,7 +124,10 @@ button:disabled { opacity: .75; }
 const SUPABASE_URL = "https://hqfbahvgfiomnafpxktl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_WO7vbrwOlvhUb-kpDosaLA_wADchhOr";
 
+const INVITE_CODE = "9311a5e73bc6418e9337323a0f713e42";
+
 const button = document.querySelector("#checkinButton");
+const joinButton = document.querySelector("#joinButton");
 const romaStatus = document.querySelector("#romaStatus");
 const anyaStatus = document.querySelector("#anyaStatus");
 const counter = document.querySelector("#streakCounter");
@@ -126,6 +135,31 @@ const centerHeart = document.querySelector("#centerHeart");
 
 const tg = window.Telegram.WebApp;
 tg.ready();
+
+async function sendRequest(action, extra = {}) {
+  const response = await fetch(
+    SUPABASE_URL + "/functions/v1/heart-checkin",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "x-telegram-init-data": tg.initData
+      },
+      body: JSON.stringify({ action, ...extra })
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    const error = new Error(result.error || "Ошибка запроса");
+    error.status = response.status;
+    throw error;
+  }
+
+  return result;
+}
 
 function updateScreen(result) {
   counter.textContent = result.streak ?? 0;
@@ -156,62 +190,44 @@ function updateScreen(result) {
     centerHeart.textContent = "🤍";
   }
 
-  if (result.members?.some(member => member.checked_in_today &&
-      (member.name || "").toLowerCase().includes("ром"))) {
-    button.textContent = "❤️ Сердечко отправлено";
-  } else {
-    button.textContent = "❤️ Отправить сердечко";
-  }
+  const myName = (result.name || "").toLowerCase();
+
+  button.textContent = members.some(member =>
+    member.checked_in_today &&
+    (member.name || "").toLowerCase() === myName
+  )
+    ? "❤️ Сердечко отправлено"
+    : "❤️ Отправить сердечко";
 }
 
-async function sendRequest(action) {
-  const response = await fetch(
-    SUPABASE_URL + "/functions/v1/heart-checkin",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "x-telegram-init-data": tg.initData
-      },
-      body: JSON.stringify({ action })
-    }
-  );
-
-  const result = await response.json();
-
-  if (!response.ok) {
-    throw new Error(result.error || "Не удалось выполнить запрос");
-  }
-
-  return result;
-}
-
-// Загружаем состояние серии при открытии приложения
 async function loadStatus() {
   if (!tg.initData) {
     romaStatus.textContent = "Открой через Telegram";
     anyaStatus.textContent = "Открой через Telegram";
+    button.style.display = "none";
     return;
   }
 
   try {
     const result = await sendRequest("status");
     updateScreen(result);
+    button.style.display = "block";
+    joinButton.style.display = "none";
   } catch (error) {
-    romaStatus.textContent = "Не удалось загрузить";
-    anyaStatus.textContent = "Не удалось загрузить";
-    console.error(error);
+    if (error.status === 403) {
+      romaStatus.textContent = "Участник пары";
+      anyaStatus.textContent = "Ожидает подключения ❤️";
+      button.style.display = "none";
+      joinButton.style.display = "block";
+    } else {
+      romaStatus.textContent = "Не удалось загрузить";
+      anyaStatus.textContent = "Попробуй обновить";
+      console.error(error);
+    }
   }
 }
 
-// Отправляем сердечко
 button.onclick = async () => {
-  if (!tg.initData) {
-    alert("Открой приложение через Telegram ❤️");
-    return;
-  }
-
   button.disabled = true;
   button.textContent = "Отправляем сердечко... ❤️";
 
@@ -223,6 +239,27 @@ button.onclick = async () => {
     button.textContent = "❤️ Отправить сердечко";
   } finally {
     button.disabled = false;
+  }
+};
+
+joinButton.onclick = async () => {
+  joinButton.disabled = true;
+  joinButton.textContent = "Подключаем... ❤️";
+
+  try {
+    const result = await sendRequest("join", {
+      invite_code: INVITE_CODE
+    });
+
+    alert(result.message);
+    joinButton.style.display = "none";
+    button.style.display = "block";
+    await loadStatus();
+  } catch (error) {
+    alert("Не удалось подключиться: " + error.message);
+    joinButton.textContent = "💕 Подключиться к Роме";
+  } finally {
+    joinButton.disabled = false;
   }
 };
 
