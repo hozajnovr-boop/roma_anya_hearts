@@ -156,6 +156,8 @@ button.onclick = async () => {
 
     const result = await response.json();
 
+    alert("Ответ Supabase: " + JSON.stringify(result));
+
     if (!response.ok) {
       throw new Error(result.error || "Не удалось отправить сердечко");
     }
