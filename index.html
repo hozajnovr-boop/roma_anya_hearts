@@ -109,5 +109,55 @@ button:active { transform: scale(.97); }
     Сделано с любовью для Ромы и Ани 💗
   </div>
 </main>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<script>
+const SUPABASE_URL = "https://hqfbahvgfiomnafpxktl.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_WO7vbrwOlvhUb-kpDosaLA_wADchhOr";
+
+const button = document.querySelector("button");
+
+button.onclick = async () => {
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+
+  if (!tg.initData) {
+    alert("Открой приложение через Telegram ❤️");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Отправляем сердечко... ❤️";
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/heart-checkin",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "x-telegram-init-data": tg.initData
+        },
+        body: JSON.stringify({})
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Не удалось отправить сердечко");
+    }
+
+    alert("Сердечко отправлено! ❤️");
+    button.textContent = "❤️ Сердечко отправлено";
+  } catch (error) {
+    alert(error.message);
+    button.textContent = "❤️ Отправить сердечко";
+  } finally {
+    button.disabled = false;
+  }
+};
+</script>
 </body>
 </html>
