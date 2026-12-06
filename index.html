@@ -137,6 +137,7 @@ button.onclick = async () => {
   button.textContent = "Отправляем сердечко... ❤️";
 
   try {
+    alert("Начинаю отправку запроса в Supabase");
     const response = await fetch(
       SUPABASE_URL + "/functions/v1/heart-checkin",
       {
