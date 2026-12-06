@@ -141,7 +141,10 @@ button.onclick = async () => {
 
   try {
     alert("Начинаю отправку запроса в Supabase");
+    
     const response = await fetch(
+      alert("Запрос отправляется в Supabase ❤️");
+    
       SUPABASE_URL + "/functions/v1/heart-checkin",
       {
         method: "POST",
