@@ -118,9 +118,14 @@ const SUPABASE_KEY = "sb_publishable_WO7vbrwOlvhUb-kpDosaLA_wADchhOr";
 const button = document.querySelector("button");
 
 button.onclick = async () => {
+  alert("Новый код запустился!");
+  
   const tg = window.Telegram.WebApp;
+  
   console.log("Telegram initData:", tg.initData);
+  
   alert(tg.initData ? "Telegram подключён ❤️" : "Нет данных Telegram");
+  
   tg.ready();
 
   if (!tg.initData) {
